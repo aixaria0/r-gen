@@ -26,6 +26,11 @@ jobs:
           python-version: "3.12"
       - run: make venv-ci PY=.venv/bin/python
       - run: cargo build -p rgen-cli
+      - name: Build the pinned disposable Rholo image
+        run: |
+          test "$(git -C rnode-rust rev-parse HEAD)" = "e2d073dcd02f1e560ccb84749937138a1e184b0b"
+          RHOLO_DIR="$PWD/rnode-rust" make devnet-image
+          docker image inspect rnode:local --format '{{.Id}}'
       # A literal block preserves shell continuations; a plain YAML scalar
       # folds newlines into spaces, turning "\ make" into a command named " make".
       - run: |
