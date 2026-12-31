@@ -110,6 +110,15 @@ jobs:
       - run: make build PY=.venv/bin/python
       - run: RCHAIN_RUST_DIR=$PWD/rnode-rust RUSTUP_TOOLCHAIN=1.95.0 tools/parse_check.sh contracts/build/deploy/*.rho
 
+  devnet-toolchain:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install isolated pinned Rust toolchain
+        run: bash tools/ci_devnet_rust.sh
+      - run: cargo build -p rgen-cli
+
   devnet:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -120,9 +129,8 @@ jobs:
           repository: rchain-community/rchain-rust
           ref: e2d073dcd02f1e560ccb84749937138a1e184b0b
           path: rnode-rust
-      - uses: dtolnay/rust-toolchain@1.95.0
-        with:
-          targets: wasm32-unknown-unknown
+      - name: Install isolated pinned Rust toolchain
+        run: bash tools/ci_devnet_rust.sh
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
